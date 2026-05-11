@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintCalc 3D - Calculadora de Costos de Impresión 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Fondos decorativos -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <div class="app">
+        <!-- Encabezado -->
+        <header class="header">
+            <div class="header-inner">
+                <div class="logo-group">
+                    <div class="logo-icon" aria-hidden="true">
+                        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 3L32 11V25L18 33L4 25V11L18 3Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                            <path d="M18 3V33" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+                            <path d="M4 11L32 25" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+                            <path d="M32 11L4 25" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+                            <circle cx="18" cy="18" r="3" fill="currentColor" opacity="0.6"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>PrintCalc <span class="accent-text">3D</span></h1>
+                        <p class="subtitle">Calculadora profesional de costos y precios de impresión 3D</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <!-- Panel del formulario -->
+            <section class="form-panel" aria-label="Formulario de cálculo">
+                <form id="calc-form" novalidate>
+
+                    <!-- Tipo de impresión -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: var(--accent)"></span>
+                            <h2 class="section-title">Tipo de Impresión</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="toggle-switch" role="radiogroup" aria-label="Tipo de impresión">
+                                <button type="button" class="toggle-btn active" data-type="fdm" role="radio" aria-checked="true">FDM (Filamento)</button>
+                                <button type="button" class="toggle-btn" data-type="sla" role="radio" aria-checked="false">SLA / MSLA (Resina)</button>
+                            </div>
+                            <div class="field">
+                                <label for="material">Material</label>
+                                <select id="material" required></select>
+                            </div>
+                            <div class="field">
+                                <label for="precio-material">Precio del material (<span id="unidad-label">$/kg</span>)</label>
+                                <input type="number" id="precio-material" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parámetros de la pieza -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: #eab308"></span>
+                            <h2 class="section-title">Parámetros de la Pieza</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="gramos">Peso (gramos)</label>
+                                    <input type="number" id="gramos" step="1" min="0" placeholder="Ej: 211" required>
+                                </div>
+                                <div class="field">
+                                    <label for="horas">Tiempo de impresión (horas)</label>
+                                    <input type="number" id="horas" step="0.1" min="0" placeholder="Ej: 4.5" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="tamano">Tamaño de la pieza (cm)</label>
+                                <input type="number" id="tamano" step="0.1" min="0" placeholder="Ej: 15">
+                                <span class="field-hint">Altura o dimensión mayor de la pieza</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración eléctrica -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: #06b6d4"></span>
+                            <h2 class="section-title">Configuración Eléctrica</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="watts">Watts de la impresora</label>
+                                    <input type="number" id="watts" step="1" min="0" value="120">
+                                </div>
+                                <div class="field">
+                                    <label for="precio-kwh">Precio kWh ($)</label>
+                                    <input type="number" id="precio-kwh" step="0.01" min="0" value="0.10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Depreciación -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: #14b8a6"></span>
+                            <h2 class="section-title">Depreciación de Equipo</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="precio-impresora">Precio de la impresora ($)</label>
+                                    <input type="number" id="precio-impresora" step="1" min="0" value="300">
+                                </div>
+                                <div class="field">
+                                    <label for="vida-util">Vida útil estimada (horas)</label>
+                                    <input type="number" id="vida-util" step="100" min="0" value="5000">
+                                </div>
+                            </div>
+                            <span class="field-hint">Costo por hora calculado automáticamente: <strong id="costo-hora-display">$0.06/h</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Opciones de producción -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: #22c55e"></span>
+                            <h2 class="section-title">Opciones de Producción</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="field">
+                                <label>Complejidad</label>
+                                <div class="radio-group" role="radiogroup" aria-label="Nivel de complejidad">
+                                    <label class="radio-card">
+                                        <input type="radio" name="complejidad" value="baja" checked>
+                                        <span class="radio-label">Baja</span>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="complejidad" value="media">
+                                        <span class="radio-label">Media</span>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="complejidad" value="alta">
+                                        <span class="radio-label">Alta</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label>Soportes</label>
+                                    <div class="toggle-option" role="radiogroup" aria-label="Tiene soportes">
+                                        <button type="button" class="opt-btn active" data-field="soportes" data-value="no">No</button>
+                                        <button type="button" class="opt-btn" data-field="soportes" data-value="si">Si</button>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label>Pintado</label>
+                                    <div class="toggle-option" role="radiogroup" aria-label="Será pintada">
+                                        <button type="button" class="opt-btn active" data-field="pintado" data-value="no">No</button>
+                                        <button type="button" class="opt-btn" data-field="pintado" data-value="si">Si</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="horas-mano-obra">Horas de mano de obra</label>
+                                <input type="number" id="horas-mano-obra" step="0.25" min="0" value="0.5">
+                                <span class="field-hint">Preparación, limpieza, retiro de soportes y ensamblaje. Tarifa: <strong>$2.00/h</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Margen de ganancia -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <span class="section-dot" style="--dot-color: #f97316"></span>
+                            <h2 class="section-title">Margen de Ganancia</h2>
+                        </div>
+                        <div class="section-body">
+                            <div class="field">
+                                <label for="margen">Margen (<span id="margen-display">40</span>%)</label>
+                                <input type="range" id="margen" min="0" max="200" value="40" class="range-input">
+                                <div class="range-presets">
+                                    <button type="button" class="preset-btn" data-value="25">25%</button>
+                                    <button type="button" class="preset-btn active" data-value="40">40%</button>
+                                    <button type="button" class="preset-btn" data-value="50">50%</button>
+                                    <button type="button" class="preset-btn" data-value="75">75%</button>
+                                    <button type="button" class="preset-btn" data-value="100">100%</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="btn-calcular">
+                            <span class="btn-text">Calcular Precio</span>
+                            <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="btn-secondary" id="btn-reset">Limpiar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Panel de resultados -->
+            <aside class="results-panel" id="results-panel" aria-label="Resultados del cálculo">
+                <!-- Placeholder inicial -->
+                <div class="results-placeholder" id="results-placeholder">
+                    <div class="placeholder-icon" aria-hidden="true">
+                        <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                            <rect x="16" y="24" width="40" height="36" rx="6" stroke="currentColor" stroke-width="2"/>
+                            <rect x="24" y="12" width="24" height="16" rx="4" stroke="currentColor" stroke-width="2"/>
+                            <line x1="28" y1="36" x2="44" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="28" y1="44" x2="40" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="38" cy="54" r="3" fill="currentColor" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <h3>Resultados</h3>
+                    <p>Completa el formulario y presiona calcular para ver el desglose completo de costos</p>
+                </div>
+
+                <!-- Contenido de resultados (oculto inicialmente) -->
+                <div class="results-content" id="results-content">
+                    <!-- Resumen principal -->
+                    <div class="result-summary">
+                        <div class="summary-card summary-precio">
+                            <span class="summary-label">Precio de Venta</span>
+                            <span class="summary-value" id="res-precio-final">$0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <div class="summary-card summary-costo">
+                                <span class="summary-label">Costo Total</span>
+                                <span class="summary-value" id="res-costo-total">$0.00</span>
+                            </div>
+                            <div class="summary-card summary-ganancia">
+                                <span class="summary-label">Ganancia</span>
+                                <span class="summary-value" id="res-ganancia">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de distribución -->
+                    <div class="distribution-section">
+                        <h3 class="distribution-title">Distribución de Costos</h3>
+                        <div class="distribution-bar" id="distribution-bar"></div>
+                        <div class="distribution-legend" id="distribution-legend"></div>
+                    </div>
+
+                    <!-- Desglose detallado -->
+                    <div class="breakdown-grid" id="breakdown-grid">
+                        <div class="breakdown-card" data-type="material">
+                            <div class="card-accent" style="--card-color: #f97316"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Material</span>
+                                    <span class="card-percent" id="res-material-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-material">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-material" style="--bar-color: #f97316"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="electricidad">
+                            <div class="card-accent" style="--card-color: #eab308"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Electricidad</span>
+                                    <span class="card-percent" id="res-electricidad-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-electricidad">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-electricidad" style="--bar-color: #eab308"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="depreciacion">
+                            <div class="card-accent" style="--card-color: #06b6d4"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Depreciación</span>
+                                    <span class="card-percent" id="res-depreciacion-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-depreciacion">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-depreciacion" style="--bar-color: #06b6d4"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="manoObra">
+                            <div class="card-accent" style="--card-color: #22c55e"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Mano de Obra</span>
+                                    <span class="card-percent" id="res-manoObra-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-manoObra">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-manoObra" style="--bar-color: #22c55e"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="mantenimiento">
+                            <div class="card-accent" style="--card-color: #14b8a6"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Mantenimiento</span>
+                                    <span class="card-percent" id="res-mantenimiento-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-mantenimiento">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-mantenimiento" style="--bar-color: #14b8a6"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="riesgo">
+                            <div class="card-accent" style="--card-color: #ef4444"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Riesgo de Fallo</span>
+                                    <span class="card-percent" id="res-riesgo-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-riesgo">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-riesgo" style="--bar-color: #ef4444"></div></div>
+                            </div>
+                        </div>
+                        <div class="breakdown-card" data-type="pintura">
+                            <div class="card-accent" style="--card-color: #ec4899"></div>
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <span class="card-label">Pintura</span>
+                                    <span class="card-percent" id="res-pintura-pct">0%</span>
+                                </div>
+                                <span class="card-value" id="res-pintura">$0.00</span>
+                                <div class="card-bar"><div class="card-bar-fill" id="bar-pintura" style="--bar-color: #ec4899"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
